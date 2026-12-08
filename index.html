@@ -22,6 +22,7 @@ body{
 }
 .keepsake{position:relative;display:flex;flex-direction:column;align-items:center}
 .name{font-size:19px;font-weight:400;opacity:0;animation:settle 1.5s cubic-bezier(.22,.61,.36,1) .15s forwards}
+.name .heart{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:17px;margin:0 2px}
 .rule{width:26px;height:1px;margin-top:22px;opacity:0;
   background:linear-gradient(90deg,transparent,rgba(201,154,78,.45),transparent);
   animation:settle 1.6s ease .45s forwards}
@@ -43,18 +44,30 @@ body{
   animation:settle 1.6s ease .8s forwards}
 .breakdown{margin-top:18px;font-size:12.5px;font-weight:300;color:#75665a;opacity:0;
   animation:settle 1.6s ease .95s forwards}
+.minutes{margin-top:18px;display:flex;align-items:center;justify-content:center;gap:7px;
+  opacity:0;animation:settle 1.6s ease 1.15s forwards}
+.dot{width:4px;height:4px;border-radius:50%;background:#c99a4e;flex:0 0 auto;
+  animation:pulse 7s ease-in-out 1.2s infinite}
+.mins{font-size:21px;font-weight:300;color:#c1a06a;font-variant-numeric:tabular-nums;
+  letter-spacing:.01em;display:inline-block}
+.mins.tick{animation:tick .8s ease}
+.mins-label{font-size:12.5px;font-weight:300;color:#75665a}
 @keyframes settle{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes breathe{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes pulse{0%,100%{opacity:.30;transform:scale(.85)}50%{opacity:.95;transform:scale(1)}}
+@keyframes tick{0%{opacity:.45;transform:translateY(2px)}100%{opacity:1;transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){
-  .name,.rule,.since,.divider,.breakdown{animation:none;opacity:1}
+  .name,.rule,.since,.divider,.breakdown,.minutes{animation:none;opacity:1}
   .glow{animation:none;opacity:.7}
+  .dot{animation:none;opacity:.6}
+  .mins.tick{animation:none}
 }
 </style>
 </head>
 <body>
 <main class="keepsake">
-  <h1 class="name">حنين</h1>
+  <h1 class="name">علي <span class="heart">❤️</span> حنين</h1>
   <div class="rule" aria-hidden="true"></div>
   <div class="count">
     <div class="glow" aria-hidden="true"></div>
@@ -63,6 +76,7 @@ body{
   <p class="since">من 24 فبراير 2025</p>
   <div class="divider" aria-hidden="true"></div>
   <p class="breakdown" id="breakdown"></p>
+  <p class="minutes"><span class="dot" aria-hidden="true"></span><span class="mins" id="mins">0</span><span class="mins-label">دقيقة</span></p>
 </main>
 <script>
 (function(){
@@ -79,17 +93,41 @@ body{
   }
   var t=today(),target=daysBetween(t),b=breakdownOf(t);
   document.getElementById('breakdown').textContent=b.y+' سنة و '+b.m+' شهر و '+b.d+' يوم';
+
   var el=document.getElementById('days');
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduce||target<=0){el.textContent=String(target);return;}
-  var start=null,dur=1800;
-  function frame(now){
-    if(start===null){start=now;}
-    var p=Math.min((now-start)/dur,1),e=1-Math.pow(1-p,3);
-    el.textContent=String(Math.round(e*target));
-    if(p<1){requestAnimationFrame(frame);}else{el.textContent=String(target);}
+  if(reduce||target<=0){el.textContent=String(target);}
+  else{
+    var start=null,dur=1800;
+    var frame=function(now){
+      if(start===null){start=now;}
+      var p=Math.min((now-start)/dur,1),e=1-Math.pow(1-p,3);
+      el.textContent=String(Math.round(e*target));
+      if(p<1){requestAnimationFrame(frame);}else{el.textContent=String(target);}
+    };
+    requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+
+  var from=new Date(START.y,START.m,START.d,0,0,0,0).getTime();
+  var minsEl=document.getElementById('mins');
+  var shown=null;
+  function render(){
+    var m=Math.floor((Date.now()-from)/60000);
+    if(m===shown){return;}
+    shown=m;
+    minsEl.textContent=m.toLocaleString('en-US');
+    if(!reduce){
+      minsEl.classList.remove('tick');
+      void minsEl.offsetWidth;
+      minsEl.classList.add('tick');
+    }
+  }
+  function schedule(){
+    var wait=60000-(Date.now()%60000)+60;
+    setTimeout(function(){render();schedule();},wait);
+  }
+  render();
+  schedule();
 })();
 </script>
 </body>

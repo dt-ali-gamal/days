@@ -72,14 +72,14 @@ body{
     <div class="glow" aria-hidden="true"></div>
     <div class="days" id="days">0</div>
   </div>
-  <p class="since">من 24 فبراير 2025</p>
+  <p class="since">من 24 فبراير 2026</p>
   <div class="divider" aria-hidden="true"></div>
   <p class="breakdown" id="breakdown"></p>
   <p class="minutes"><span class="dot" aria-hidden="true"></span><span class="mins" id="mins">0</span><span class="mins-label">دقيقة</span><span class="mins-label">و</span><span class="secs" id="secs">0</span><span class="mins-label">ثانية</span></p>
 </main>
 <script>
 (function(){
-  var START={y:2025,m:1,d:24};
+  var START={y:2026,m:1,d:24};
   function today(){var n=new Date();return{y:n.getFullYear(),m:n.getMonth(),d:n.getDate()};}
   function daysBetween(t){
     return Math.round((Date.UTC(t.y,t.m,t.d)-Date.UTC(START.y,START.m,START.d))/86400000);
@@ -91,7 +91,11 @@ body{
     return{y:y,m:m,d:d};
   }
   var t=today(),target=daysBetween(t),b=breakdownOf(t);
-  document.getElementById('breakdown').textContent=b.y+' سنة و '+b.m+' شهر و '+b.d+' يوم';
+  var parts=[];
+  if(b.y>0){parts.push(b.y+' سنة');}
+  if(b.y>0||b.m>0){parts.push(b.m+' شهر');}
+  parts.push(b.d+' يوم');
+  document.getElementById('breakdown').textContent=parts.join(' و ');
 
   var el=document.getElementById('days');
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
